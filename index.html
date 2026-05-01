@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta Rent Car | ඔබේ ගමනට හොඳම වාහනය</title>
+    <meta name="description" content="Alta Rent Car - ශ්‍රී ලංකාවේ විශ්වාසනීයම සහ පහසුම වාහන කුලියට දීමේ සේවාව.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">Alta<span>Rent</span></div>
+            <ul class="nav-links">
+                <li><a href="#home">මුල් පිටුව</a></li>
+                <li><a href="#cars">වාහන</a></li>
+                <li><a href="#about">අප ගැන</a></li>
+                <li id="admin-link" style="display:none;"><a href="admin.html" style="color:var(--accent);">Admin</a></li>
+            </ul>
+            <div id="auth-buttons">
+                <a href="login.html" class="btn">ඇතුල් වන්න</a>
+                <button class="btn btn-primary" onclick="toggleBookingModal()">වෙන්කරන්න</button>
+            </div>
+            <div id="user-profile" style="display:none; align-items:center; gap:15px;">
+                <span id="user-name" style="font-weight:600;"></span>
+                <button class="btn" onclick="logout()" style="background:rgba(255,255,255,0.1); padding: 8px 15px;">ඉවත් වන්න</button>
+                <button class="btn btn-primary" onclick="toggleBookingModal()">වෙන්කරන්න</button>
+            </div>
+        </div>
+    </nav>
+
+    <header id="home" class="hero">
+        <div class="hero-content container">
+            <h1 class="fade-in">ඔබේ ගමනට <span class="highlight">සුවපහසු</span> වාහනයක්</h1>
+            <p class="fade-in delay-1">අඩුම මිලට, උසස්ම සේවාව සමඟ ඕනෑම වාහනයක් අදම වෙන්කරවා ගන්න.</p>
+            <div class="search-bar fade-in delay-2">
+                <div class="input-group">
+                    <label>වාහන වර්ගය</label>
+                    <select id="car-type">
+                        <option value="all">සියල්ල</option>
+                        <option value="luxury">Luxury</option>
+                        <option value="suv">SUV</option>
+                        <option value="compact">Compact</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>ආරම්භක දිනය</label>
+                    <input type="date" id="pickup-date">
+                </div>
+                <div class="input-group">
+                    <label>අවසන් දිනය</label>
+                    <input type="date" id="return-date">
+                </div>
+                <button class="btn btn-search" onclick="filterCars()">සොයන්න</button>
+            </div>
+            <div id="maintenance-alerts" class="alerts-container"></div>
+        </div>
+        <div class="hero-image"></div>
+    </header>
+
+    <section id="cars" class="car-section container">
+        <div class="section-header">
+            <h2>අප සතු වාහන</h2>
+            <p>ඔබට කැමති වාහනයක් තෝරාගන්න</p>
+        </div>
+        <div class="car-grid" id="car-grid">
+            <!-- Cars will be injected here by JS -->
+        </div>
+    </section>
+
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleBookingModal()">&times;</span>
+            <h3>වාහනය වෙන්කරවා ගැනීම</h3>
+            <form id="booking-form">
+                <div class="form-group">
+                    <label>ඔබේ නම</label>
+                    <input type="text" placeholder="නම ඇතුළත් කරන්න" required>
+                </div>
+                <div class="form-group">
+                    <label>දුරකථන අංකය</label>
+                    <input type="tel" placeholder="07XXXXXXXX" required>
+                </div>
+                <div class="form-group">
+                    <label>වාහනය</label>
+                    <select id="modal-car-select" onchange="updateEstimate()" required>
+                        <!-- Car options injected by JS -->
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ආරම්භක දිනය</label>
+                        <input type="date" id="modal-start-date" onchange="updateEstimate()" required>
+                    </div>
+                    <div class="form-group">
+                        <label>අවසන් දිනය</label>
+                        <input type="date" id="modal-end-date" onchange="updateEstimate()" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID Copy (Upload)</label>
+                        <input type="file" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Driving License (Upload)</label>
+                        <input type="file" accept="image/*">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Security Deposit (Rs.)</label>
+                    <input type="number" id="modal-deposit" placeholder="අත්තිකාරම් මුදල" required>
+                </div>
+                <div id="price-estimate" class="price-estimate"></div>
+
+                <div id="payment-section" style="margin-top: 20px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+                    <h4 style="margin-bottom: 15px;">ගෙවීම් සිදුකරන්න (Online Payment)</h4>
+                    <div class="form-group">
+                        <label>කාඩ්පත් අංකය (Card Number)</label>
+                        <input type="text" id="card-number" placeholder="xxxx xxxx xxxx xxxx">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expiry Date</label>
+                            <input type="text" id="card-expiry" placeholder="MM/YY">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="password" id="card-cvv" placeholder="xxx">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="booking-submit-btn" class="btn btn-primary full-width" style="margin-top: 20px;">ගෙවීම් කර වෙන්කරවා ගන්න</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Alta Rent Car. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

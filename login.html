@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta Rent Car | ඇතුල් වන්න</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-page {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1e293b, #0f172a);
+        }
+        .login-card {
+            background: var(--bg-card);
+            padding: 50px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .login-card h2 { margin-bottom: 30px; font-size: 2rem; }
+        .login-card .logo { margin-bottom: 20px; }
+        .error-msg {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .toggle-auth {
+            margin-top: 20px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <div class="login-page">
+        <div class="login-card fade-in">
+            <div class="logo">Alta<span>Rent</span></div>
+            <div id="login-section">
+                <h2>ඇතුල් වන්න</h2>
+                <div id="error" class="error-msg">පරිශීලක නාමය හෝ මුරපදය වැරදියි!</div>
+                <form id="login-form">
+                    <div class="form-group" style="text-align: left;">
+                        <label>දුරකථන අංකය හෝ නම (Username/Mobile)</label>
+                        <input type="text" id="username" placeholder="07XXXXXXXX" required>
+                    </div>
+                    <div class="form-group" style="text-align: left;">
+                        <label>මුරපදය (Password)</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width">ඇතුල් වන්න</button>
+                </form>
+                <p class="toggle-auth" onclick="toggleAuth()">අලුත් ගිණුමක් සාදන්න (Register)</p>
+            </div>
+
+            <div id="register-section" style="display: none;">
+                <h2>ලියාපදිංචි වන්න</h2>
+                <div id="reg-error" class="error-msg"></div>
+                <form id="register-form">
+                    <div class="form-group" style="text-align: left;">
+                        <label>ඔබේ නම (Full Name)</label>
+                        <input type="text" id="reg-name" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group" style="text-align: left;">
+                        <label>දුරකථන අංකය (Mobile Number)</label>
+                        <input type="tel" id="reg-mobile" placeholder="07XXXXXXXX" required>
+                    </div>
+                    <div class="form-group" style="text-align: left;">
+                        <label>නව මුරපදයක් (Password)</label>
+                        <input type="password" id="reg-password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width">ලියාපදිංචි වන්න</button>
+                </form>
+                <p class="toggle-auth" onclick="toggleAuth()">දැනටමත් ගිණුමක් තිබේද? (Login)</p>
+            </div>
+
+            <a href="index.html" class="back-link">ආපසු පිටුවට</a>
+        </div>
+    </div>
+
+    <script src="db.js"></script>
+    <script>
+        function toggleAuth() {
+            const loginSec = document.getElementById('login-section');
+            const regSec = document.getElementById('register-section');
+            if (loginSec.style.display === 'none') {
+                loginSec.style.display = 'block';
+                regSec.style.display = 'none';
+            } else {
+                loginSec.style.display = 'none';
+                regSec.style.display = 'block';
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (login(user, pass)) {
+                if (currentUser.role === 'admin') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'index.html';
+                }
+            } else {
+                document.getElementById('error').style.display = 'block';
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const mobile = document.getElementById('reg-mobile').value;
+            const pass = document.getElementById('reg-password').value;
+
+            const res = register(name, mobile, pass);
+            if (res.success) {
+                alert('ලියාපදිංචි වීම සාර්ථකයි! දැන් ඔබගේ දුරකථන අංකයෙන් ඇතුල් වන්න.');
+                toggleAuth();
+            } else {
+                const err = document.getElementById('reg-error');
+                err.textContent = res.message;
+                err.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
